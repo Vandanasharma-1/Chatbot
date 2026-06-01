@@ -1,0 +1,107 @@
+# docker-compose.yml
+#
+# WHY DOCKER COMPOSE:
+# Your app has multiple services:
+# - Frontend (Next.js)
+# - Backend (FastAPI)
+# - Vector DB (ChromaDB)
+# 
+# Docker Compose defines HOW these services work together:
+# - Which port each service listens on
+# - How they communicate (same Docker network)
+# - Where data is stored (volumes)
+# - What order to start them (depends_on)
+#
+# Without Docker Compose: manually start 3+ services in separate terminals
+# With Docker Compose: `docker compose up` and everything starts together
+#
+# In production, companies use Kubernetes instead of Compose.
+# But for development and small deployments, Compose is perfect.
+
+version: '3.8'
+
+services:
+  # 
+  # BACKEND SERVICE - FastAPI
+  # 
+  backend:
+    build:
+      context: ./backend
+      dockerfile: ../docker/backend.Dockerfile
+    container_name: medical-rag-backend
+    ports:
+      - "8000:8000"     # host:container
+    environment:
+      - DATABASE_URL=sqlite:///./data/chatbot.db
+      - SECRET_KEY=${SECRET_KEY:-dev-secret-key-please-change}
+      - OLLAMA_BASE_URL=http://host.docker.internal:11434  # Ollama runs on HOST machine
+      - CHROMA_HOST=chromadb
+      - CHROMA_PORT=8000
+      - LOG_LEVEL=INFO
+    volumes:
+      # Mount data directory so database persists between container restarts
+      # WHY VOLUMES: Without this, data disappears when container stops
+      - backend_data:/app/data
+      - backend_logs:/app/logs
+    depends_on:
+      - chromadb
+    networks:
+      - medical-rag-network
+    restart: unless-stopped   # Auto-restart if it crashes
+    
+  # 
+  # FRONTEND SERVICE - Next.js
+  # 
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: ../docker/frontend.Dockerfile
+    container_name: medical-rag-frontend
+    ports:
+      - "3000:3000"
+    environment:
+      - NEXT_PUBLIC_API_URL=http://backend:8000
+    depends_on:
+      - backend
+    networks:
+      - medical-rag-network
+    restart: unless-stopped
+    
+  # 
+  # VECTOR DATABASE - ChromaDB
+  # WHY SEPARATE SERVICE:
+  # ChromaDB runs as its own process/server.
+  # The backend talks to it over HTTP.
+  # This is how real vector databases work (Pinecone, Weaviate, etc.)
+  # 
+  chromadb:
+    image: chromadb/chroma:latest
+    container_name: medical-rag-chromadb
+    ports:
+      - "8001:8000"
+    volumes:
+      - chroma_data:/chroma/chroma
+    networks:
+      - medical-rag-network
+    restart: unless-stopped
+
+# 
+# VOLUMES - Persistent storage
+# Named volumes are managed by Docker and persist between restarts.
+# Without volumes, ALL your data disappears when containers restart!
+# 
+volumes:
+  backend_data:    # SQLite database + uploaded PDFs
+  backend_logs:    # Application log files
+  chroma_data:     # ChromaDB embeddings
+
+# 
+# NETWORKS
+# Services on the same network can communicate using service names.
+# backend can reach chromadb at http://chromadb:8000
+# frontend can reach backend at http://backend:8000
+# External world can only reach what's on "ports:"
+# 
+networks:
+  medical-rag-network:
+    driver: bridge
