@@ -23,9 +23,9 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from database.db import init_db
-from routers import auth, chat, documents, analytics
-from utils.logger import setup_logger
+from backend.database.db import init_db
+from backend.routers import auth, chat, documents, analytics
+from backend.utils.logger import setup_logger
 
 # Set up our application logger
 # WHY: Every production app logs what's happening so you can debug issues later
@@ -163,5 +163,4 @@ async def root():
         "health": "/health"
     }
 
-########
 

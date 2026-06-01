@@ -27,11 +27,15 @@ from fastapi.responses import StreamingResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
-from database.db import get_db
-from models.schemas import MessageCreate, SessionCreate, SessionResponse
-from routers.auth import get_current_user
-from services.chat_service import chat_service
-from utils.logger import setup_logger
+from backend.database.db import get_db
+from backend.models.schemas import (
+    MessageCreate,
+    SessionCreate,
+    SessionResponse
+)
+from backend.routers.auth import get_current_user
+from backend.services.chat_service import chat_service
+from backend.utils.logger import setup_logger
 
 logger = setup_logger("chat_router")
 router = APIRouter()

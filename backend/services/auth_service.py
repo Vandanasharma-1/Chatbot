@@ -20,11 +20,11 @@ from typing import Optional
 from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
 
-from database.db import User
-from models.schemas import Token, UserCreate
-from utils.auth import (ACCESS_TOKEN_EXPIRE_MINUTES, create_access_token,
+from backend.database.db import User
+from backend.models.schemas import Token, UserCreate
+from backend.utils.auth import (ACCESS_TOKEN_EXPIRE_MINUTES, create_access_token,
                          hash_password, verify_password)
-from utils.logger import setup_logger
+from backend.utils.logger import setup_logger
 
 logger = setup_logger("auth_service")
 

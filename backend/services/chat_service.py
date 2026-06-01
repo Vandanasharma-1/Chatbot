@@ -20,9 +20,9 @@ from typing import AsyncGenerator, List, Optional
 from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
 
-from database.db import AnalyticsEvent, ChatSession, Document, Message
-from services.rag_service import rag_service
-from utils.logger import setup_logger
+from backend.database.db import AnalyticsEvent, ChatSession, Document, Message
+from backend.services.rag_service import rag_service
+from backend.utils.logger import setup_logger
 
 logger = setup_logger("chat_service")
 

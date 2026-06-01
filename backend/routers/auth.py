@@ -23,10 +23,10 @@ from fastapi import APIRouter, Depends, HTTPException
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
-from database.db import get_db
-from models.schemas import Token, UserCreate, UserLogin, UserResponse
-from services.auth_service import auth_service
-from utils.logger import setup_logger
+from backend.database.db import get_db
+from backend.models.schemas import Token, UserCreate, UserLogin, UserResponse
+from backend.services.auth_service import auth_service
+from backend.utils.logger import setup_logger
 
 logger = setup_logger("auth_router")
 

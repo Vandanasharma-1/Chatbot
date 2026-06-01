@@ -29,11 +29,11 @@ from typing import List
 from fastapi import APIRouter, BackgroundTasks, Depends, File, HTTPException, UploadFile, status
 from sqlalchemy.orm import Session
 
-from database.db import Document, get_db
-from models.schemas import DocumentResponse
-from routers.auth import get_current_user
-from services.rag_service import rag_service
-from utils.logger import setup_logger
+from backend.database.db import Document, get_db
+from backend.models.schemas import DocumentResponse
+from backend.routers.auth import get_current_user
+from backend.services.rag_service import rag_service
+from backend.utils.logger import setup_logger
 
 logger = setup_logger("documents_router")
 router = APIRouter()

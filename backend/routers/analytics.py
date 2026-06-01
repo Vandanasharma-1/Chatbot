@@ -25,9 +25,9 @@ from fastapi import APIRouter, Depends
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
-from database.db import AnalyticsEvent, ChatSession, Document, Message, User, get_db
-from routers.auth import get_current_user
-from utils.logger import setup_logger
+from backend.database.db import AnalyticsEvent, ChatSession, Document, Message, User, get_db
+from backend.routers.auth import get_current_user
+from backend.utils.logger import setup_logger
 
 logger = setup_logger("analytics_router")
 router = APIRouter()

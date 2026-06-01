@@ -42,7 +42,7 @@ from langchain.text_splitter import RecursiveCharacterTextSplitter
 from langchain_community.document_loaders import PyPDFLoader
 from sentence_transformers import SentenceTransformer
 
-from utils.logger import log_llm_call, log_rag_query, setup_logger
+from backend.utils.logger import log_llm_call, log_rag_query, setup_logger
 
 logger = setup_logger("rag_service")
 
